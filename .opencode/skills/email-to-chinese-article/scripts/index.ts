@@ -4,6 +4,8 @@ import { existsSync } from "node:fs"
 import { writeFile } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
 import { parseArgs, styleText } from "node:util"
+
+import { clipboard } from "./clip.ts"
 import { downloadImages } from "./image-downloader.ts"
 import {
   articlesToMarkdown,
@@ -35,6 +37,7 @@ function printCliUsage() {
 function parseCliArg() {
   try {
     const { values } = parseArgs({
+      allowNegative: true,
       options: {
         vol: {
           type: "string",
@@ -196,9 +199,14 @@ async function main() {
     })
 
     await writeFile(outputPath, combinedMd)
+    const zhMdFilepath = outputPath.replace(/\.md$/, ".zh.md")
+    await writeFile(zhMdFilepath, "待翻译")
     console.log(
       `✅ ${tenTabsSubject ? "Combined" : "wisereads only"} markdown saved to ${outputPath}`,
     )
+    clipboard.writeText(combinedMd)
+    console.log(`✅ Markdown copied to clipboard`)
+    console.log("翻译后放到", zhMdFilepath, ".zh.md")
   } catch (err) {
     console.error(err)
     process.exitCode = 1
